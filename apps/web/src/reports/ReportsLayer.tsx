@@ -35,21 +35,16 @@ import {
 
 import { BoardsPanel } from './BoardsPanel';
 import { DawnCard } from './DawnCard';
-import { LeaderboardPanel } from './LeaderboardPanel';
 import { r, cx } from './styles';
 
 // Three tabs fewer since item 150: Shift and Diagnostics went with their ledgers and
 // slices, and Dispatch moved out of the dock entirely — it is a sidebar panel under Build
 // now (`hud/Dispatch.tsx`), because a surface whose every button enqueues a `Command` was
 // never a report.
-type Tab = 'boards' | 'ranks';
+type Tab = 'boards';
 
 const TABS: readonly { readonly id: Tab; readonly label: string }[] = [
   { id: 'boards', label: 'Bests' },
-  // The cloud half of the leaderboard work, beside the local half it grew out of. The
-  // panel degrades to one quiet sentence when Supabase is absent, so the tab earns its
-  // place even in a fork with no backend.
-  { id: 'ranks', label: 'Ranks' },
 ];
 
 export default function ReportsLayer() {
@@ -86,7 +81,6 @@ export default function ReportsLayer() {
         </div>
 
         {open === 'boards' ? <BoardsPanel /> : null}
-        {open === 'ranks' ? <LeaderboardPanel /> : null}
       </div>
     </div>
   );

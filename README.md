@@ -8,8 +8,7 @@
 
 _Factorio × Stardew Valley × RimWorld, in your browser._
 
-Free, in your desktop browser, nothing to install. Sign in with an email link and your lot
-follows you everywhere. **[Play it at ageofpotatoes.com](https://ageofpotatoes.com).**
+Play free in your desktop browser. [Open Age of Potatoes](https://ageofpotatoes.com).
 
 [![CI](https://github.com/melucasleite/age-of-potatoes/actions/workflows/ci.yml/badge.svg)](https://github.com/melucasleite/age-of-potatoes/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
@@ -121,11 +120,7 @@ Hydraulics, Fabrication & Logistics, and Commerce & Operations. Each era is seal
 
 <p align="center"><img src="docs/screenshots/lot-picker.png" alt="The lot picker: pick a farmer and start a new lot" width="80%" /></p>
 
-Sign in with an email magic link, pick your farmer, and roll a fresh seed: a lot nobody
-has stood on before. Every lot is backed up to the cloud under your account and follows you
-to any browser. A copy also lives locally in IndexedDB, so the game **boots instantly and
-plays straight through a network outage**. Personal bests and a global leaderboard are a
-click away.
+Pick a farmer and roll a fresh seed. Lots and personal bests stay in this browser. Use the same browser profile and website to continue playing. Clearing site data will remove your saves.
 
 ## Under the hood
 
@@ -154,18 +149,13 @@ software. The highlights:
   grid. `AudioContext.currentTime` never touches the simulation.
 - **Zero sound files.** Every effect is synthesized at runtime from oscillators and noise,
   behind a sample-loader-shaped seam so real recordings can drop in later.
-- **A leaderboard you can only post to by playing.** Three Postgres migrations are the
-  entire backend. Saves sync under Row Level Security, and leaderboard rows are mirrored
-  out of your save by a database trigger: there are no client write grants at all, and a
-  save that ever ran a cheat keeps syncing but drops off the public board. See
-  [`supabase/README.md`](supabase/README.md).
 - **An AI art pipeline with a hard budget.** `yarn art` generates pixel art through Retro
   Diffusion (or takes a hand-drawn PNG through the exact same path), locks it to a master
   palette, and packs the atlas. It **fails the build** if the belt-item atlas spills onto a
   second texture page, because PixiJS's `ParticleContainer` needs one shared texture.
 
 **Stack:** Next.js 16 (App Router, Turbopack) · React 19 · PixiJS 8 as a library, no game
-framework · TypeScript 6 · Vitest 4 · Supabase (magic-link auth, Postgres, RLS) · IndexedDB
+framework · TypeScript 6 · Vitest 4 · IndexedDB
 via `idb` · sharp for the art pipeline · yarn 1 workspaces · deployed on Vercel ·
 ~118k lines of TypeScript across 92 test files.
 
@@ -181,17 +171,6 @@ git clone https://github.com/melucasleite/age-of-potatoes.git
 cd age-of-potatoes
 yarn install
 ```
-
-**Accounts are required, so the game needs a Supabase project.**
-
-1. Copy `apps/web/.env.example` to `apps/web/.env.local` and fill in
-   `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Without them,
-   `/play` shows a "cloud is not configured" screen instead of the game.
-2. Apply the migrations in `supabase/migrations` (for a fresh project:
-   `supabase link --project-ref <ref> && supabase db push`).
-3. Add `http://localhost:3000` to the project's redirect allow-list so magic links land
-   back in `/play`. The rest of the dashboard switches the code depends on are listed in
-   [`supabase/README.md`](supabase/README.md).
 
 Then start the dev server and open [localhost:3000/play](http://localhost:3000/play):
 
@@ -218,21 +197,19 @@ documented in the root `.env.example`) is only needed if you're making new art.
 
 ## Repository layout
 
-| Path                    | What lives there                                                          |
-| ----------------------- | ------------------------------------------------------------------------- |
-| `packages/sim`          | The deterministic simulation. Pure TypeScript, zero dependencies, no DOM. |
-| `packages/sim/test`     | Unit tests and the twenty golden replay fixtures.                         |
-| `packages/art-cli`      | Asset pipeline: AI generation → post-processing → atlas packing.          |
-| `apps/web/app`          | Next.js App Router shell: the splash page and `/play`.                    |
-| `apps/web/src/game`     | PixiJS renderer and input.                                                |
-| `apps/web/src/hud`      | Menus, panels, and the rest of the HUD.                                   |
-| `apps/web/src/audio`    | Synthesized sound bank and the beat-grid scheduler.                       |
-| `apps/web/src/storage`  | Local-first IndexedDB saves and the cloud handoff.                        |
-| `apps/web/src/supabase` | Auth, cloud sync, and profiles.                                           |
-| `apps/web/src/reports`  | Reports, personal bests, and the leaderboard panel.                       |
-| `art/`                  | Master palette, manifest, and committed generated originals.              |
-| `supabase/`             | Migrations and the dashboard checklist for accounts and cloud saves.      |
-| `docs/screenshots/`     | The images in this README.                                                |
+| Path                   | What lives there                                                          |
+| ---------------------- | ------------------------------------------------------------------------- |
+| `packages/sim`         | The deterministic simulation. Pure TypeScript, zero dependencies, no DOM. |
+| `packages/sim/test`    | Unit tests and the twenty golden replay fixtures.                         |
+| `packages/art-cli`     | Asset pipeline: AI generation → post-processing → atlas packing.          |
+| `apps/web/app`         | Next.js App Router shell: the splash page and `/play`.                    |
+| `apps/web/src/game`    | PixiJS renderer and input.                                                |
+| `apps/web/src/hud`     | Menus, panels, and the rest of the HUD.                                   |
+| `apps/web/src/audio`   | Synthesized sound bank and the beat-grid scheduler.                       |
+| `apps/web/src/storage` | Browser saves in IndexedDB.                                               |
+| `apps/web/src/reports` | Reports and local personal bests.                                         |
+| `art/`                 | Master palette, manifest, and committed generated originals.              |
+| `docs/screenshots/`    | The images in this README.                                                |
 
 ## Contributing
 

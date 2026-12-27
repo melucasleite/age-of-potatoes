@@ -806,7 +806,7 @@ function finish(restored: RestoredWorld, source: SlotName): LoadedWorld {
     // Informational, never load-blocking. Balance moved; the world did not.
     logWarn(
       `This world was saved under a different sim version (${restored.simVersion.saved}, now ` +
-        `${restored.simVersion.current}). Loading it anyway — replays and leaderboard ` +
+        `${restored.simVersion.current}). Loading it anyway — replay ` +
         'comparisons against it are no longer exact.',
     );
   }

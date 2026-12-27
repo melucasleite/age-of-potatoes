@@ -43,7 +43,6 @@ import {
 // screen wants one pure function out of it. `day.ts` imports nothing but `@snack/sim`, which
 // is exactly why it exists (see its header).
 import { dayNumber } from '@/reports/day';
-import { isCloudSyncConfigured } from '@/supabase/env';
 
 import { AVATAR_COUNT, DEFAULT_AVATAR, avatarPortrait } from './avatars';
 import { formatCentsWhole } from './format';
@@ -71,8 +70,6 @@ type StyleName =
   | 'cardStats'
   | 'cardMoney'
   | 'cardUnsaved'
-  | 'cardCloud'
-  | 'cardCloudActive'
   | 'cardRefusal'
   | 'cardTools'
   | 'rowButton'
@@ -141,25 +138,6 @@ export default function FrontDoor({ onEnter }: FrontDoorProps = {}) {
     void readRegistry().then((value) => {
       if (!cancelled) setRegistry(value);
     });
-
-    // Square every lot with its cloud row while the player reads the cards ([[143]]):
-    // push the lots the cloud has never seen, adopt the ones another device carried
-    // further, give the legacy 'default' row its home. Fire-and-forget and never throws
-    // (`worldsSync.ts`); a dynamic import so this screen only fetches the Supabase chunk
-    // when there is a backend to talk to. The cards repaint only when something changed.
-    if (isCloudSyncConfigured()) {
-      void import('@/supabase/worldsSync')
-        .then((worldsSync) => worldsSync.reconcileCloudWorlds())
-        .then(async (result) => {
-          if (cancelled) return;
-          if (result.pushed > 0 || result.adopted > 0 || result.legacyMoved) {
-            setRegistry(await readRegistry());
-          }
-        })
-        .catch(() => {
-          // A chunk that fails to load is as survivable as a server that is down.
-        });
-    }
 
     return () => {
       cancelled = true;
@@ -237,7 +215,6 @@ export default function FrontDoor({ onEnter }: FrontDoorProps = {}) {
   const now = Date.now();
   const lots = liveWorlds(registry);
   const binned = deletedWorlds(registry);
-  const cloudOn = isCloudSyncConfigured();
 
   const refresh = async (): Promise<void> => {
     setRegistry(await readRegistry());
@@ -303,7 +280,6 @@ export default function FrontDoor({ onEnter }: FrontDoorProps = {}) {
                   lot={lot}
                   now={now}
                   busy={busy}
-                  cloudOn={cloudOn}
                   isNewest={lot.id === newest?.id}
                   confirming={confirming === lot.id}
                   renaming={renaming === lot.id}
@@ -365,11 +341,8 @@ export default function FrontDoor({ onEnter }: FrontDoorProps = {}) {
         )}
 
         <p className={s.note}>
-          {cloudOn
-            ? 'Every lot is backed up to the cloud under your account and follows you to ' +
-              'any browser you sign into. A copy also lives here, so the game loads ' +
-              'instantly and plays through an outage.'
-            : 'Cloud backup is not set up on this build, so nothing leaves this machine.'}
+          Your lots are saved only in this browser on this device. Clearing site data or closing a
+          private window can erase them.
         </p>
       </div>
     </div>
@@ -454,7 +427,6 @@ interface LotCardProps {
   lot: WorldRecord;
   now: number;
   busy: boolean;
-  cloudOn: boolean;
   isNewest: boolean;
   confirming: boolean;
   renaming: boolean;
@@ -530,14 +502,6 @@ function LotCard(props: LotCardProps) {
             </>
           )}
         </div>
-
-        {props.cloudOn && (
-          // Every lot, not just the active one ([[143]]): the running world mirrors live,
-          // and the reconciliation above squares the rest each time this screen opens.
-          <div className={cx(s.cardCloud, s.cardCloudActive)}>
-            {unsaved ? 'backs up to the cloud once it saves' : 'backed up to the cloud'}
-          </div>
-        )}
 
         {tooNew && (
           <p className={s.cardRefusal}>

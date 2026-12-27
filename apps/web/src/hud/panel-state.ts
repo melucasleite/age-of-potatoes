@@ -62,7 +62,7 @@ import { buildMenuClose, buildMenuSnapshot, subscribeBuildMenu } from '../game/i
  * reports store); only the mount and the chrome moved, which is precisely the distinction
  * this module never cared about.
  */
-export type LocalPanel = 'research' | 'shop' | 'bag' | 'zones' | 'account' | 'dispatch';
+export type LocalPanel = 'research' | 'shop' | 'bag' | 'zones' | 'dispatch';
 /** Everything `panelSnapshot` can answer — the build float's truth lives in the input layer. */
 export type PanelName = LocalPanel | 'build';
 
